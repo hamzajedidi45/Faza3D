@@ -1,0 +1,27 @@
+Copy Store 4.13.0 : nouveau nom et nouveau logo (site + plateforme + app Android)
+
+Ce qui change :
+- Partout « FAZA 3D » devient « Copy Store » : site, plateforme, e-mails, devis/factures PDF, notifications, app.
+- Nouveau logo CS (C bleu, S argent) : favicons, icônes du site et de la plateforme, icône et écran de démarrage de l'app,
+  icône des notifications, logo des signatures e-mail.
+- Accueil du site : l'animation imprime maintenant le monogramme CS (C bleu + S argent) au lieu du F.
+- Nouvelles factures numérotées CS-2027-0001… (le compteur continue, aucun numéro n'est réutilisé).
+- Au premier démarrage, la plateforme remplace aussi « FAZA 3D » par « Copy Store » dans les réglages
+  déjà enregistrés (Société, textes du site, signatures). Une seule fois.
+- App Android 4.7.0 : même identifiant (tn.faza3d.atelier) et même clé de signature
+  -> elle s'installe PAR-DESSUS l'ancienne, sans rien perdre.
+
+Inchangé (volontairement) : le domaine faza3d.tn et les adresses e-mail @faza3d.tn,
+les variables FAZA_... d'EasyPanel, les données. Le domaine sera changé une fois le nouveau acheté.
+
+Dans Faza3D-git (extrayez d'abord ce zip AILLEURS) :
+1. Copiez TOUT le contenu du dossier CopyStore-4.13.0 PAR-DESSUS Faza3D-git (remplacer les fichiers).
+   (.env, donnees/ et les fichiers de clés ne sont pas dans ce zip : ils restent tels quels.)
+2. cmd, depuis Faza3D-git :
+     git add -A
+     git commit -m "4.13.0 : nouveau nom et logo Copy Store"
+     git push origin main
+3. EasyPanel : « Deploy » sur « atelier » puis sur « site ».
+4. GitHub › Actions : l'app Android se compile seule (2-3 min), puis Releases › app › FAZA3D-Atelier.apk,
+   à installer sur les téléphones par-dessus l'ancienne app.
+5. Navigateur : Ctrl+Maj+R pour voir les nouvelles icônes.

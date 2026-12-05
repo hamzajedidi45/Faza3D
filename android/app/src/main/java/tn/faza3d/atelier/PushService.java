@@ -57,7 +57,7 @@ public class PushService extends Service {
     i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     PendingIntent pi = PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH_SVC) : new Notification.Builder(this);
-    b.setSmallIcon(R.drawable.ic_notif).setContentTitle("FAZA 3D Atelier").setContentText("Notifications instantanées actives")
+    b.setSmallIcon(R.drawable.ic_notif).setContentTitle("Copy Store Atelier").setContentText("Notifications instantanées actives")
       .setOngoing(false).setShowWhen(false).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_SECRET).setContentIntent(pi);
     if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN);
     Notification n = b.build();

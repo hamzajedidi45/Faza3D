@@ -77,7 +77,7 @@ const KIND = {
 /* ---------- Mise en page ---------- */
 function render(doc) {
   if (!PDFDocument) throw new Error('Module pdfkit absent : relancez l\'installation.');
-  const pdf = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true, info: { Title: `${KIND[doc.kind || 'facture'].title} ${doc.no}`, Author: doc.company.brand || 'FAZA 3D' } });
+  const pdf = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true, info: { Title: `${KIND[doc.kind || 'facture'].title} ${doc.no}`, Author: doc.company.brand || 'Copy Store' } });
   const R = path.join(FONT_DIR, 'Inter-Regular.otf'), B = path.join(FONT_DIR, 'Inter-SemiBold.otf');
   const hasFonts = fs.existsSync(R) && fs.existsSync(B);
   if (hasFonts) { pdf.registerFont('R', R); pdf.registerFont('B', B); } else { pdf.registerFont('R', 'Helvetica'); pdf.registerFont('B', 'Helvetica-Bold'); }
@@ -99,7 +99,7 @@ function render(doc) {
     const def = path.join(__dirname, '..', 'public', 'icones', 'icone-512.png');
     let tx = L;
     if (fs.existsSync(def)) { try { pdf.image(def, L, y - 6, { fit: [40, 40] }); tx = L + 48; } catch {} }
-    pdf.font('B').fontSize(22).fillColor(INK).text('FAZA ', tx, y, { continued: true }).fillColor(TEAL).text('3D');
+    pdf.font('B').fontSize(22).fillColor(INK).text('Copy ', tx, y, { continued: true }).fillColor(TEAL).text('Store');
     y += 36;
   }
   pdf.font('B').fontSize(10).fillColor(INK).text(co.name || '', L, y); y += 14;
@@ -235,7 +235,7 @@ function render(doc) {
 /* ---------- Rapport mensuel ---------- */
 function renderRapport(R) {
   if (!PDFDocument) throw new Error('Module pdfkit absent.');
-  const pdf = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true, info: { Title: 'Rapport ' + R.title, Author: R.company.brand || 'FAZA 3D' } });
+  const pdf = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true, info: { Title: 'Rapport ' + R.title, Author: R.company.brand || 'Copy Store' } });
   const Rf = path.join(FONT_DIR, 'Inter-Regular.otf'), Bf = path.join(FONT_DIR, 'Inter-SemiBold.otf');
   if (fs.existsSync(Rf) && fs.existsSync(Bf)) { pdf.registerFont('R', Rf); pdf.registerFont('B', Bf); } else { pdf.registerFont('R', 'Helvetica'); pdf.registerFont('B', 'Helvetica-Bold'); }
   const chunks = []; pdf.on('data', c => chunks.push(c));
@@ -267,7 +267,7 @@ function renderRapport(R) {
     y += 56;
   };
   pdf.rect(0, 0, W, 6).fill(TEAL);
-  pdf.font('B').fontSize(20).fillColor(INK).text((R.company.brand || 'FAZA 3D') + ' : rapport mensuel', L, y); y = pdf.y + 2;
+  pdf.font('B').fontSize(20).fillColor(INK).text((R.company.brand || 'Copy Store') + ' : rapport mensuel', L, y); y = pdf.y + 2;
   pdf.font('R').fontSize(10).fillColor(INK2).text(R.title + ' · généré le ' + dateFR(Date.now()), L, y); y = pdf.y + 14;
   for (const sec of R.sections) {
     if (sec.h1) h1(sec.h1);

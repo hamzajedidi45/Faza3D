@@ -68,6 +68,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(grep -o 'versionName "[^"]*"' android/app/build.gradle | cut -d'"' -f2)
-          gh release view app >/dev/null 2>&1 || gh release create app --title "Application Android" --notes "Dernière version de l'app FAZA 3D Atelier. Téléchargez FAZA3D-Atelier.apk et installez-le sur le téléphone."
+          gh release view app >/dev/null 2>&1 || gh release create app --title "Application Android" --notes "Dernière version de l'app Copy Store Atelier. Téléchargez FAZA3D-Atelier.apk et installez-le sur le téléphone."
           gh release upload app FAZA3D-Atelier.apk --clobber
           gh release edit app --notes "Version $V — compilée le $(date -u +'%d/%m/%Y %H:%M') UTC. Téléchargez FAZA3D-Atelier.apk et installez-le par-dessus l'ancienne app."

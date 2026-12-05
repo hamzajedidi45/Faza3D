@@ -1,6 +1,6 @@
-# FAZA 3D
+# Copy Store
 
-The management platform and public website of the FAZA 3D workshop (3D printing, laser cutting and engraving, 3D scanning, Tunis).
+The management platform and public website of the Copy Store workshop (3D printing, laser cutting and engraving, 3D scanning, Tunis).
 
 | Folder | Contents |
 |---|---|

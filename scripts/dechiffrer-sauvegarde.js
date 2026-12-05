@@ -12,7 +12,7 @@ const readline = require('readline');
 const file = process.argv[2];
 if (!file || !fs.existsSync(file)) { console.error('Indiquez le fichier .db.gz.enc à relire.'); process.exit(1); }
 const buf = fs.readFileSync(file);
-if (buf.subarray(0, 4).toString() !== 'FZB1') { console.error('Ce fichier n’est pas une sauvegarde FAZA 3D.'); process.exit(1); }
+if (buf.subarray(0, 4).toString() !== 'FZB1') { console.error('Ce fichier n’est pas une sauvegarde Copy Store.'); process.exit(1); }
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 rl.question('Mot de passe de sauvegarde : ', (pass) => {

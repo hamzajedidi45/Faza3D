@@ -1,4 +1,4 @@
-/* FAZA 3D · site client : réglages, langue, thème, menu ☰, panier, coordonnées venant de la plateforme.
+/* Copy Store · site client : réglages, langue, thème, menu ☰, panier, coordonnées venant de la plateforme.
    Chargé sur toutes les pages, après /config.js et /assets/ar.js. Les autres scripts (estimation 3D, assistant,
    espace client, boutique, panier, configurateur) utilisent CONFIG, T, L, apply() et FazaCart définis ici. */
 'use strict';
@@ -118,7 +118,7 @@ function visitSrc(fallback) { var s = ''; try { s = sessionStorage.getItem('faza
 
 /* ---------- coordonnées et WhatsApp ---------- */
 var waBase = null;
-function waText() { return L === 'ar' ? 'مرحباً FAZA 3D، ' : 'Bonjour FAZA 3D, '; }
+function waText() { return L === 'ar' ? 'مرحباً Copy Store، ' : 'Bonjour Copy Store, '; }
 function applyConfig() {
   var num = CONFIG.whatsapp || CONFIG.phone, digits = String(num).replace(/\D/g, '');
   waBase = digits && !/X/i.test(num) ? 'https://wa.me/' + digits : null;

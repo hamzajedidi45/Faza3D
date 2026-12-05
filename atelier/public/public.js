@@ -18,7 +18,7 @@
   const t=k=>T[L][k];
   const langBar=()=>`<span class="lang"><button data-lang="fr" aria-pressed="${L==='fr'}">Français</button><button data-lang="ar" aria-pressed="${L==='ar'}">العربية</button></span>`;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){L=b.dataset.lang;try{localStorage.setItem('faza_pub_lang',L)}catch(x){}load()}});
-  const head=(c,title)=>`<div class="hero"><div class="b"><span class="logo">F3D</span><div><h1 style="font-size:20px">${esc(c.brand||'FAZA 3D')}</h1><p class="ink2 small">${esc(title)}</p></div></div>${langBar()}</div>`;
+  const head=(c,title)=>`<div class="hero"><div class="b"><span class="logo">F3D</span><div><h1 style="font-size:20px">${esc(c.brand||'Copy Store')}</h1><p class="ink2 small">${esc(title)}</p></div></div>${langBar()}</div>`;
   function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr'}
   async function load(){
     apply();

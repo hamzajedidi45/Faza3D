@@ -1,6 +1,6 @@
-# Deploying FAZA 3D on a Hostinger VPS with EasyPanel and GitHub
+# Deploying Copy Store on a Hostinger VPS with EasyPanel and GitHub
 
-This guide puts both parts of FAZA 3D online:
+This guide puts both parts of Copy Store online:
 
 | EasyPanel service | What it is | Domain (example) | Built from |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Without this volume, **all data is lost at every redeploy**.
 Click **Deploy** and watch the **Logs** tab. You should see:
 
 ```
-FAZA 3D Atelier 4.3.0 : plateforme démarrée.
+Copy Store Atelier 4.3.0 : plateforme démarrée.
   Code d'installation : celui de la variable FAZA_INSTALL_CODE.
   Derrière un reverse proxy : adresse du visiteur lue dans X-Forwarded-For (1 proxy de confiance), cookies sécurisés.
 ```
@@ -328,7 +328,7 @@ Notifications Google : Connexions › Notifications Google (Firebase) › coller
 
 ## Nouveautés 4.7.1
 - Assistant du site : fonctionne avec la clé Gemini gratuite de « Propositions du jour » quand aucune clé Anthropic n'est réglée (Anthropic reste prioritaire si présente). Modèle Gemini par défaut : `gemini-2.5-flash` (`gemini-2.0-flash` est retiré par Google).
-- E-mails : l'expéditeur peut être un simple nom (« FAZA 3D ») ; l'adresse du compte SMTP est ajoutée automatiquement. Chaque e-mail part en texte + HTML avec la signature de la société (nom, adresse, téléphone, site).
+- E-mails : l'expéditeur peut être un simple nom (« Copy Store ») ; l'adresse du compte SMTP est ajoutée automatiquement. Chaque e-mail part en texte + HTML avec la signature de la société (nom, adresse, téléphone, site).
 - Connexions : le bouton Tester de Gemini affiche le vrai message de Google ; le panneau E-mail indique « Envoi réglé » quand seul le SMTP est configuré.
 - Devis : la suppression n'est plus bloquée par une commande supprimée ; supprimer une commande détache son devis.
 - Montant dû : le timbre fiscal est compté dès qu'une facture est émise (même reste à payer dans la plateforme, sur la facture et sur la page de suivi).

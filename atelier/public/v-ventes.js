@@ -95,7 +95,7 @@ function leadFromForm(){
 $('#leadDlg').addEventListener('close',()=>{if($('#leadDlg').returnValue!=='ok')return;if(!$('#leadForm').name.value.trim())return;leadFromForm();save();renderSoon();toast('Fiche enregistrée')});
 $('#leadDel').addEventListener('click',()=>{if(editingLead&&confirmAct(`Supprimer la fiche « ${editingLead.name} » ?`)){DB.leads=DB.leads.filter(x=>x!==editingLead);editingLead=null;$('#leadDlg').close('cancel');save();renderSoon()}});
 $('#leadWA').addEventListener('click',()=>{const f=$('#leadForm');openWA(f.phone.value,tpl('premier_contact_wa',{prenom:f.name.value.split(' ')[0]||''})+' ')});
-$('#leadMail').addEventListener('click',()=>{const f=$('#leadForm');if(!f.email.value)return toast('Ajoutez d’abord une adresse e-mail.');mailDialog({to:f.email.value,subject:`${P().company.brand||'FAZA 3D'} : votre demande`,text:`Bonjour ${f.name.value},\n\nMerci pour votre demande. \n\nCordialement,\n${ME.name}\n${P().company.brand||'FAZA 3D'}${P().company.phone?'\n'+P().company.phone:''}`})});
+$('#leadMail').addEventListener('click',()=>{const f=$('#leadForm');if(!f.email.value)return toast('Ajoutez d’abord une adresse e-mail.');mailDialog({to:f.email.value,subject:`${P().company.brand||'Copy Store'} : votre demande`,text:`Bonjour ${f.name.value},\n\nMerci pour votre demande. \n\nCordialement,\n${ME.name}\n${P().company.brand||'Copy Store'}${P().company.phone?'\n'+P().company.phone:''}`})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copyref]');if(b)copyText(b.dataset.copyref,'Code copié : le client le donne à ses contacts')});
 function clientFromLead(l){
   let c=DB.clients.find(x=>x.id===l.clientId)||DB.clients.find(x=>(l.phone&&x.phone&&x.phone.replace(/\s/g,'')===l.phone.replace(/\s/g,''))||(l.email&&x.email&&x.email.toLowerCase()===l.email.toLowerCase()));
@@ -238,7 +238,7 @@ view({id:'calcul',title:'Calculateur de prix',group:'Ventes',icon:'calc',roles:S
   $('#toOrder',sec).onclick=()=>{runCalc(sec);openOrder(null,lastQuote)};
   $('#toQuote',sec).onclick=()=>{runCalc(sec);const q=lastQuote;const line={label:q.name,qty:q.qty,pu:+(q.ht/q.qty).toFixed(3)};const lead=`${workingDays(q.ready-Date.now())} jours`;
     const id=$('#qPick',sec).value;if(id){const qq=DB.quotes.find(y=>y.id===id);openQuote(qq,{addLine:line})}else openQuote(null,{lines:[line],leadText:lead})};
-  $('#copyQuote',sec).onclick=async()=>{runCalc(sec);const q=lastQuote;const t=`${P().company.brand||'FAZA 3D'} : ${q.name} × ${q.qty}\nPrix unitaire HT : ${fmt(q.ht/q.qty)} TND\nTotal TTC : ${fmt(q.ttc)} TND\nDisponible le : ${dt(q.ready)}`;
+  $('#copyQuote',sec).onclick=async()=>{runCalc(sec);const q=lastQuote;const t=`${P().company.brand||'Copy Store'} : ${q.name} × ${q.qty}\nPrix unitaire HT : ${fmt(q.ht/q.qty)} TND\nTotal TTC : ${fmt(q.ttc)} TND\nDisponible le : ${dt(q.ready)}`;
     try{await navigator.clipboard.writeText(t);toast('Prix copié : collez-le dans WhatsApp ou un e-mail')}catch(e){toast('Copie impossible dans ce navigateur')}};
   runCalc(sec);
   ia3dPanel(sec);
@@ -411,7 +411,7 @@ view({id:'reseaux',title:'Réseaux et marketing',group:'Ventes',icon:'social',ro
   const caSrc={};for(const o of DB.orders.filter(o=>o.created>=now-90*D&&o.price)){const s=o.source||'Non renseignée';caSrc[s]=(caSrc[s]||0)+htOf(o)}
   const caRows=Object.entries(caSrc).sort((a,b)=>b[1]-a[1]);const maxCa=Math.max(1,...caRows.map(x=>x[1]));
   const base=(P().company.siteCommande||location.origin+'/commande').replace(/\/$/,'');
-  const waNum=String(P().company.phone||'').replace(/\D/g,'');const waL=waNum?waLink(waNum,'Bonjour '+(P().company.brand||'FAZA 3D')+', je souhaite un devis pour '):null;
+  const waNum=String(P().company.phone||'').replace(/\D/g,'');const waL=waNum?waLink(waNum,'Bonjour '+(P().company.brand||'Copy Store')+', je souhaite un devis pour '):null;
   const media=(socialMedia&&socialMedia.items)||[];
   const cs=connStatus||{};
   sec.innerHTML=`
@@ -449,5 +449,5 @@ function monthKey(t){const d=new Date(t);return d.getFullYear()*12+d.getMonth()}
 $('#clientAcces').addEventListener('click',async()=>{if(!editingClient)return;if(!(editingClient.phone||editingClient.email))return toast('Renseignez un téléphone ou un e-mail avant de créer l’accès.');
   if(!confirm('Créer ou réinitialiser l’accès de ce client à son espace sur le site ? L’ancien mot de passe ne marchera plus.'))return;
   try{const r=await api(`/api/clients/${encodeURIComponent(editingClient.id)}/acces`,{method:'POST',body:{}});const site=(DB.params?.site?.url||'https://faza3d.tn').replace(/\/+$/,'');
-    const txt=`Bonjour ${editingClient.name},\nVotre espace client FAZA 3D : ${site}/compte/\nIdentifiant : ${r.login}\nMot de passe temporaire : ${r.password}\nVous pourrez le changer après connexion.`;
+    const txt=`Bonjour ${editingClient.name},\nVotre espace client Copy Store : ${site}/compte/\nIdentifiant : ${r.login}\nMot de passe temporaire : ${r.password}\nVous pourrez le changer après connexion.`;
     copyText(txt,'Accès créé : message copié, collez-le dans WhatsApp ou un e-mail');}catch(e){toast(e.message||'Erreur')}});

@@ -16,8 +16,8 @@ android {
     applicationId "tn.faza3d.atelier"
     minSdk 24
     targetSdk 34
-    versionCode 4600
-    versionName "4.6.0"
+    versionCode 4700
+    versionName "4.7.0"
   }
   signingConfigs {
     release {

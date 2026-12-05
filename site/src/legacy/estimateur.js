@@ -96,7 +96,7 @@
   function stlBlob(arr, name){ var n=arr.length/9, buf=new ArrayBuffer(84+n*50), dv=new DataView(buf); dv.setUint32(80,n,true); var o=84;
     for(var i=0;i<n;i++){ o+=12; for(var k=0;k<9;k++){ dv.setFloat32(o,arr[i*9+k],true); o+=4; } o+=2; } return new File([buf], name, {type:'model/stl'}); }
   function textImage(){
-    var t=(document.getElementById('ioTxt').value||'FAZA 3D').trim().slice(0,40)||'FAZA 3D', font=document.getElementById('ioFont').value, c=document.createElement('canvas'), g=c.getContext('2d');
+    var t=(document.getElementById('ioTxt').value||'Copy Store').trim().slice(0,40)||'Copy Store', font=document.getElementById('ioFont').value, c=document.createElement('canvas'), g=c.getContext('2d');
     g.font=font; var w=Math.ceil(g.measureText(t).width)+60; c.width=Math.max(120,w); c.height=150; g=c.getContext('2d');
     g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.fillStyle='#000'; g.font=font; g.textAlign='center'; g.textBaseline='middle'; g.direction=/[؀-ۿ]/.test(t)?'rtl':'ltr'; g.fillText(t,c.width/2,c.height/2+4);
     return c;

@@ -1,4 +1,4 @@
-﻿RELAIS IMPRIMANTES FAZA 3D
+﻿RELAIS IMPRIMANTES Copy Store
 ==========================
 À installer sur UN PC de l'atelier (celui qui est le plus souvent allumé), quand la plateforme
 est hébergée sur le serveur cloud. Il envoie l'état des imprimantes Bambu Lab et l'image des

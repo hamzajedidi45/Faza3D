@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère le site client FAZA 3D (dossier site/public/) : une page HTML par adresse, en-tête / menu ☰ / pied communs.
+"""Génère le site client Copy Store (dossier site/public/) : une page HTML par adresse, en-tête / menu ☰ / pied communs.
 Lancer après toute modification :  python3 site/src/build.py
 Les textes ont une clé (data-t) : le français est dans la page, l'arabe va dans public/assets/ar.js.
 Les clés de l'ancienne page (h_title, s1t, q1…) restent modifiables depuis la plateforme (Paramètres › Site)."""
@@ -102,7 +102,7 @@ def header():
 <header class="hdr">
   <div class="wrap">
     <button class="ib" id="menuBtn" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Menu">{ic('menu')}</button>
-    <a class="brand" href="/"><img src="/icon-192.png" alt="" width="34" height="34">FAZA 3D</a>
+    <a class="brand" href="/"><img src="/icon-192.png" alt="" width="34" height="34">Copy Store</a>
     <ul class="mainnav">{''.join(top)}</ul>
     <span class="langsw"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="ar">عربي</button></span>
     <a class="ib acc" href="/compte/" aria-label="Mon espace client">{ic('user')}<span data-acc-label>Mon espace</span></a>
@@ -113,14 +113,14 @@ def header():
 <div class="drawer" id="drawer" hidden>
   <div class="veil" data-close></div>
   <nav aria-label="Menu">
-    <div class="dh"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32">FAZA 3D</a><button class="ib" type="button" data-close aria-label="Fermer">{ic('x')}</button></div>
+    <div class="dh"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32">Copy Store</a><button class="ib" type="button" data-close aria-label="Fermer">{ic('x')}</button></div>
     <h4>{t('dr_order', 'Commander', 'اطلب')}</h4>
     <ul>
       <li><a href="/boutique/">{ic('shop')}{t('nav_shop', 'Boutique')}</a></li>
       <li><a href="/panier/">{ic('cart')}{t('nav_cart', 'Panier', 'السلة')} <span class="small" data-cart-n hidden></span></a></li>
       <li><a href="/compte/">{ic('user')}{t('acc_label', 'Mon espace', 'حسابي')}</a></li>
     </ul>
-    <h4>{t('dr_atelier', 'FAZA 3D', 'FAZA 3D')}</h4>
+    <h4>{t('dr_atelier', 'Copy Store', 'Copy Store')}</h4>
     <ul>{''.join(f'<li><a href="{h}">{ic(i)}{t(k, fr)}</a></li>' for h, k, fr, ar, i in NAV[1:])}</ul>
     <div class="df">
       <a class="btn wa block" data-wa href="/contact/">{WA_SVG}{t('wa_write', 'Écrire sur WhatsApp', 'راسلنا على واتساب')}</a>
@@ -136,15 +136,15 @@ def footer():
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="/"><img src="/icon-192.png" alt="" width="36" height="36">FAZA 3D</a>
+        <a class="brand" href="/"><img src="/icon-192.png" alt="" width="36" height="36">Copy Store</a>
         <p>{t('d_addr_v', 'Charguia 2, Ariana 2035, Tunisie')}<br>{t('d_hours', 'Lundi à vendredi 9 h – 18 h, samedi 9 h – 13 h · retrait sur rendez-vous')}</p>
         <p style="margin-top:10px"><a href="tel:+21626435135" data-phone dir="ltr">+216 26 435 135</a><br><a href="mailto:contact@faza3d.tn" data-mail>contact@faza3d.tn</a></p>
       </div>
       <div><h4>{t('dr_order', 'Commander')}</h4><ul>{''.join(f'<li><a href="{h}">{t(k, fr)}</a></li>' for h, k, fr, ar, i in SERV)}</ul></div>
-      <div><h4>{t('dr_atelier', 'FAZA 3D')}</h4><ul>{''.join(f'<li><a href="{h}">{t(k, fr)}</a></li>' for h, k, fr, ar, i in NAV[2:])}</ul></div>
+      <div><h4>{t('dr_atelier', 'Copy Store')}</h4><ul>{''.join(f'<li><a href="{h}">{t(k, fr)}</a></li>' for h, k, fr, ar, i in NAV[2:])}</ul></div>
       <div><h4>{t('ft_follow', 'Suivez l’atelier', 'تابعونا')}</h4><ul><li><a data-social="ig" href="https://www.instagram.com/faza_3d/" target="_blank" rel="noopener">Instagram</a></li><li><a data-social="fb" href="https://www.facebook.com/profile.php?id=61596222977653" target="_blank" rel="noopener">Facebook</a></li><li><a data-social="tt" hidden href="#" target="_blank" rel="noopener">TikTok</a></li><li><a href="/compte/">{t('acc_label', 'Mon espace')}</a></li><li><a href="/panier/">{t('nav_cart', 'Panier')}</a></li></ul></div>
     </div>
-    <div class="legal"><span>© <span id="year">2026</span> FAZA 3D · {t('ft1', 'Copy Store SARL · Charguia 2, Ariana')}</span><span>{t('ft2', 'Impression 3D · Découpe et gravure laser · Scan 3D')}</span></div>
+    <div class="legal"><span>© <span id="year">2026</span> Copy Store · {t('ft1', 'Copy Store SARL · Charguia 2, Ariana')}</span><span>{t('ft2', 'Impression 3D · Découpe et gravure laser · Scan 3D')}</span></div>
   </div>
 </footer>
 <a class="wa-fab" data-wa href="/contact/" aria-label="WhatsApp">{WA_SVG}<span>WhatsApp</span></a>'''
@@ -175,7 +175,7 @@ def page(path, title, title_ar, desc, body, scripts=(), noindex=False, ld=None, 
 <link rel="canonical" href="{url}">
 <meta name="robots" content="{robots}">
 <meta name="description" content="{q(desc)}">
-<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{q(title)}"><meta property="og:description" content="{q(og_desc or desc)}"><meta property="og:image" content="{SITE}/icon-512.png"><meta property="og:site_name" content="FAZA 3D"><meta property="og:locale" content="fr_TN">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{q(title)}"><meta property="og:description" content="{q(og_desc or desc)}"><meta property="og:image" content="{SITE}/icon-512.png"><meta property="og:site_name" content="Copy Store"><meta property="og:locale" content="fr_TN">
 <meta name="theme-color" content="#070A10">
 {ICONS}
 {FONTS}
@@ -249,7 +249,7 @@ def contact_info():
     return f'''<div class="cinfo">
   <div><b>{t('d_wa', 'WhatsApp et téléphone')}</b><a class="v" href="tel:+21626435135" data-phone dir="ltr" style="color:inherit;text-decoration:none">+216 26 435 135</a><div style="margin-top:10px"><a class="btn wa small" data-wa href="/contact/">{WA_SVG}{t('d_wa_btn', 'Ouvrir WhatsApp')}</a></div></div>
   <div><b>{t('d_mail', 'E-mail')}</b><a class="v" data-mail href="mailto:contact@faza3d.tn" style="color:inherit;text-decoration:none">contact@faza3d.tn</a></div>
-  <div><b>{t('d_addr', 'Atelier')}</b><span class="v">{t('d_addr_v', 'Charguia 2, Ariana 2035, Tunisie')}</span><div class="small" style="margin-top:4px">{t('d_hours', 'Lundi à vendredi 9 h – 18 h, samedi 9 h – 13 h · retrait sur rendez-vous')}</div><a class="more" data-gmaps style="display:inline-block;margin-top:8px" href="https://www.google.com/maps/search/?api=1&amp;query=FAZA+3D+Charguia+2+Ariana" target="_blank" rel="noopener">{t('d_map', 'Itinéraire Google Maps', 'الطريق على خرائط جوجل')}</a></div>
+  <div><b>{t('d_addr', 'Atelier')}</b><span class="v">{t('d_addr_v', 'Charguia 2, Ariana 2035, Tunisie')}</span><div class="small" style="margin-top:4px">{t('d_hours', 'Lundi à vendredi 9 h – 18 h, samedi 9 h – 13 h · retrait sur rendez-vous')}</div><a class="more" data-gmaps style="display:inline-block;margin-top:8px" href="https://www.google.com/maps/search/?api=1&amp;query=Copy+Store+Charguia+2+Ariana" target="_blank" rel="noopener">{t('d_map', 'Itinéraire Google Maps', 'الطريق على خرائط جوجل')}</a></div>
   <div><b>{t('d_social', 'Réseaux')}</b><div class="social"><a data-social="ig" href="https://www.instagram.com/faza_3d/" target="_blank" rel="noopener">Instagram</a><a data-social="fb" href="https://www.facebook.com/profile.php?id=61596222977653" target="_blank" rel="noopener">Facebook</a><a data-social="tt" hidden href="#" target="_blank" rel="noopener">TikTok</a></div></div>
 </div>'''
 
@@ -284,7 +284,7 @@ def gallery(n, big=False):
 LEGFR = {'g1': 'Trophée hybride 3D + plexi', 'g2': 'Plaque gravée pour bureau', 'g3': 'Lampe lithophane photo', 'g4': 'Maquette d’architecture', 'g5': 'Médailles de club', 'g6': 'Porte-clés et goodies logo', 'g7': 'Modèle dentaire', 'g8': 'Boîtier prototype'}
 
 LD_BUSINESS = {"@context": "https://schema.org", "@graph": [
-    {"@type": ["LocalBusiness", "Organization"], "@id": SITE + "/#atelier", "name": "FAZA 3D", "url": SITE + "/",
+    {"@type": ["LocalBusiness", "Organization"], "@id": SITE + "/#atelier", "name": "Copy Store", "url": SITE + "/",
      "description": "Atelier d'impression 3D, découpe et gravure laser et scan 3D à Tunis : trophées, plaques gravées, cadeaux personnalisés, maquettes et prototypes.",
      "areaServed": "Tunisie", "address": {"@type": "PostalAddress", "streetAddress": "50, rue de l'Artisanat, Charguia 2", "addressLocality": "Ariana", "postalCode": "2035", "addressCountry": "TN"},
      "logo": SITE + "/icon-512.png", "image": SITE + "/icon-512.png", "telephone": "+216 26 435 135", "email": "contact@faza3d.tn", "priceRange": "5 – 500 TND",
@@ -292,7 +292,7 @@ LD_BUSINESS = {"@context": "https://schema.org", "@graph": [
      "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "13:00"}],
      "knowsLanguage": ["fr", "ar"],
      "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ["Impression 3D", "Découpe et gravure laser", "Trophées et médailles personnalisés", "Plaques gravées", "Cadeaux personnalisés", "Scan 3D", "Maquettes et prototypes"]]},
-    {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "FAZA 3D", "inLanguage": ["fr", "ar"], "publisher": {"@id": SITE + "/#atelier"}}]}
+    {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "Copy Store", "inLanguage": ["fr", "ar"], "publisher": {"@id": SITE + "/#atelier"}}]}
 
 
 def service_ld(name, path, desc):

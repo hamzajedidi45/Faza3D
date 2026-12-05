@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Installation du relais imprimantes FAZA 3D
+title Installation du relais imprimantes Copy Store
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Autorisation administrateur necessaire : cliquez sur "Oui".

@@ -1,11 +1,11 @@
-﻿# Installe le relais imprimantes FAZA 3D sur ce PC de l'atelier : démarre avec Windows, sans fenêtre.
+﻿# Installe le relais imprimantes Copy Store sur ce PC de l'atelier : démarre avec Windows, sans fenêtre.
 $ErrorActionPreference = 'Stop'
 $Src  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Dest = 'C:\FAZA3D-Relais'
 $Task = 'FAZA3D-Relais'
 function Ok($t) { Write-Host "   OK  $t" -ForegroundColor Green }
 function Arret($t) { Write-Host "   $t" -ForegroundColor Red; exit 1 }
-Write-Host 'Relais imprimantes FAZA 3D : installation' -ForegroundColor White
+Write-Host 'Relais imprimantes Copy Store : installation' -ForegroundColor White
 try {
 $cfg = Get-Content (Join-Path $Src 'config.json') -Raw | ConvertFrom-Json
 if ($cfg.jeton -like 'COLLER-*' -or -not $cfg.jeton) { Arret "Ouvrez config.json et collez le jeton du relais (plateforme > Connexions > Relais imprimantes) et l'adresse de la plateforme." }
@@ -30,7 +30,7 @@ $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\cmd.exe" -A
 $trigger = New-ScheduledTaskTrigger -AtStartup
 $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName $Task -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Relais imprimantes FAZA 3D' -Force | Out-Null
+Register-ScheduledTask -TaskName $Task -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Relais imprimantes Copy Store' -Force | Out-Null
 Start-ScheduledTask -TaskName $Task
 & icacls "$Dest" /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /T /C /Q | Out-Null
 Ok 'Le relais démarre avec Windows. Journal : C:\FAZA3D-Relais\journaux\relais.log'

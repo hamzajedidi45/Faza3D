@@ -1,4 +1,4 @@
-# Site client FAZA 3D : fichiers statiques servis par nginx (contexte de construction : le dossier site/)
+# Site client Copy Store : fichiers statiques servis par nginx (contexte de construction : le dossier site/)
 FROM nginx:1.27-alpine
 
 # adresse de la plateforme, utilisée dans config.js et dans la politique de sécurité (CSP)

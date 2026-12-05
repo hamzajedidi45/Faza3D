@@ -1,4 +1,4 @@
-/* Accueil : vitrine 3D des produits FAZA 3D sur un plateau tournant.
+/* Accueil : vitrine 3D des produits Copy Store sur un plateau tournant.
    Quatre produits défilent (médaille, plaque plexi gravée, lampe lithophane, trophée hybride) ; chacun apparaît
    de bas en haut, comme sorti de l'imprimante. La fiche à côté donne la fabrication, le délai et le prix.
    Glisser fait tourner la vitrine ; ‹ › change de produit. Three.js r158 (global THREE). Sans WebGL : texte seul. */
@@ -142,7 +142,7 @@
     })();
     KEYS.forEach(function (k) { glowOf(P[k]); P[k].visible = false; turn.add(P[k]); });
 
-    // ---------- mode « logo » : le F de FAZA 3D en relief, imprimé sous les yeux du visiteur ----------
+    // ---------- mode « logo » : le F de Copy Store en relief, imprimé sous les yeux du visiteur ----------
     var LOGO = box.dataset.mode === 'logo', logo = null;
     if (LOGO) {
       logo = new T.Group(); turn.add(logo);

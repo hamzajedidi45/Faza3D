@@ -1,8 +1,8 @@
 {
   "name": "faza3d-atelier",
-  "version": "4.12.1",
+  "version": "4.13.0",
   "private": true,
-  "description": "Plateforme de l'atelier FAZA 3D : base de données, production, ventes, messagerie",
+  "description": "Plateforme de l'atelier Copy Store : base de données, production, ventes, messagerie",
   "main": "pont.js",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning pont.js"

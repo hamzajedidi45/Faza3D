@@ -1,4 +1,4 @@
-/* Accueil : le « F » du logo FAZA 3D imprimé en 3D, en boucle (≈ 14 s).
+/* Accueil : le monogramme « CS » du logo Copy Store imprimé en 3D, en boucle (≈ 14 s).
    1. la tête d'impression monte le F couche par couche sur le plateau (haut bleu, bas gris ardoise, comme le logo) ;
    2. la tête s'efface, le F tourne sous la lumière ; 3. il se « dissout » et le cycle repart.
    Glisser fait tourner la scène. Three.js r158 (global THREE). Sans WebGL : texte seul. */
@@ -68,7 +68,7 @@
       return m;
     }
     var blueMat = pla({ color: 0x1e7bff, metalness: 0.12, roughness: 0.3, envMapIntensity: 0.9 }, true);
-    var slateMat = pla({ color: 0x3c4a63, metalness: 0.1, roughness: 0.42, envMapIntensity: 0.8 }, false);
+    var slateMat = pla({ color: 0xa9b4c6, metalness: 0.55, roughness: 0.3, envMapIntensity: 1.0 }, false);   // S argenté
     var glowMat = new T.MeshBasicMaterial({ color: 0x9ddcff, clippingPlanes: [cut, band], side: T.DoubleSide, toneMapped: false });
 
     // ---------- le F (profil du logo, extrudé) ----------
@@ -84,13 +84,13 @@
       s.closePath(); return s;
     }
     var ext = { depth: 0.62, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3, curveSegments: 10 };
-    // haut : barre du haut + dos (forme en C), barre du milieu à part, comme sur le logo
-    var top = rounded([[0, 1.32], [0.62, 1.32], [0.62, 2.42], [2.2, 2.42], [2.2, 3.0], [0, 3.0]], 0.16);
-    var mid = rounded([[0.78, 1.32], [2.2, 1.32], [2.2, 1.9], [0.78, 1.9]], 0.14);
-    var low = rounded([[0, 0], [0.62, 0], [0.62, 0.62], [1.3, 0.9], [1.3, 1.18], [0, 1.18]], 0.12);
+    // monogramme CS du logo Copy Store : C bleu, S gris ardoise (profils relevés sur le logo)
+    var CPTS = [[1.624, 3.0], [0.141, 2.277], [0.0, 2.127], [0.023, 0.695], [1.138, 0.0], [1.26, 0.054], [1.257, 0.712], [0.686, 1.071], [0.686, 1.842], [1.599, 2.339], [1.61, 2.458], [1.777, 2.387], [1.732, 2.271], [1.963, 2.164], [2.384, 2.353], [2.48, 2.469], [2.452, 2.551]];
+    var SPTS = [[2.65, 2.373], [1.096, 1.664], [0.921, 1.52], [0.938, 1.138], [1.52, 0.794], [2.226, 1.107], [2.319, 1.065], [2.209, 0.87], [1.61, 0.624], [1.537, 0.486], [1.537, 0.011], [2.746, 0.729], [2.751, 1.339], [2.404, 1.562], [2.153, 1.508], [1.593, 1.212], [1.497, 1.263], [1.54, 1.379], [2.624, 1.884]];
+    var cShape = rounded(CPTS, 0.05), sShape = rounded(SPTS, 0.05);
     var F = new T.Group(); scene.add(F);
-    var inner = new T.Group(); inner.position.set(-1.1, 0.04, -0.31); F.add(inner);
-    [[top, blueMat], [mid, blueMat], [low, slateMat]].forEach(function (p) {
+    var inner = new T.Group(); inner.position.set(-1.375, 0.04, -0.31); F.add(inner);
+    [[cShape, blueMat], [sShape, slateMat]].forEach(function (p) {
       var g = new T.ExtrudeGeometry(p[0], ext);
       inner.add(new T.Mesh(g, p[1]));
       var gl = new T.Mesh(g, glowMat); gl.scale.setScalar(1.003); inner.add(gl);
@@ -110,7 +110,11 @@
     var carL = new T.Mesh(new T.BoxGeometry(0.22, 0.2, 0.62), dark), carR = carL.clone(); scene.add(carL); scene.add(carR);
 
     // largeur de la couche en cours (pour le va-et-vient de la buse)
-    function spanAt(y) { if (y < 1.18) return y < 0.62 ? [0, 0.62] : [0, 1.3]; if (y < 1.32) return [0, 0.62]; if (y < 1.9) return [0, 2.2]; if (y < 2.42) return [0, 0.62]; return [0, 2.2]; }
+    function spanAt(y) {   // largeur de la couche en cours : bords du C et du S à cette hauteur
+      var lo = 9, hi = -9;
+      [CPTS, SPTS].forEach(function (P) { for (var k = 0, n = P.length; k < n; k++) { var a = P[k], b = P[(k + 1) % n]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { var x = a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]); if (x < lo) lo = x; if (x > hi) hi = x; } } });
+      return lo > hi ? [0, 0.6] : [lo, hi];
+    }
 
     // ---------- panneau « machine » ----------
     var hPh = $('hudPhase'), hMat = $('hudMat'), hLay = $('hudLayer'), hTmp = $('hudTemp'), hBar = $('hudBar'), lastHud = '';
@@ -118,7 +122,7 @@
       if (!hPh) return; var layer = Math.max(1, Math.round(k * 154)), s = phase + '|' + layer;
       if (s === lastHud) return; lastHud = s;
       hPh.textContent = phase === 0 ? tr('h3_print', 'Impression 3D en cours') : tr('h3_done', 'Contrôle qualité : validé');
-      hMat.textContent = tr('h3_matF', 'PLA soie bleu et gris');
+      hMat.textContent = tr('h3_matF', 'PLA soie bleu et argent');
       hLay.textContent = (phase === 0 ? layer : 154) + ' / 154';
       hTmp.textContent = '220 °C · 55 °C';
       hBar.style.width = (phase === 0 ? Math.round(k * 100) : 100) + '%';
@@ -145,7 +149,7 @@
       glowMat.visible = printK > 0 && printK < 1;
       // buse : va-et-vient sur la largeur de la couche en cours, puis la tête monte hors champ
       var sp = spanAt(Math.min(h, H - 0.01)), s = (Math.sin(clock * 9) + 1) / 2, zz = Math.sin(clock * 2.3) * 0.28;
-      var lx = lerp(sp[0], sp[1], s), hx = -1.1 + lx, hz = zz;
+      var lx = lerp(sp[0], sp[1], s), hx = -1.375 + lx, hz = zz;
       var base = new T.Vector3(hx, 0, hz).applyAxisAngle(new T.Vector3(0, 1, 0), F.rotation.y);
       var hy = lerp(h + 0.06, 5, lift);
       head.position.set(base.x, hy, base.z); head.visible = lift < 1;

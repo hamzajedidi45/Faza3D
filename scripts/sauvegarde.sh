@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sauvegarde du volume de données FAZA 3D sur le serveur EasyPanel, puis copie hors du serveur si rclone est configuré.
+# Sauvegarde du volume de données Copy Store sur le serveur EasyPanel, puis copie hors du serveur si rclone est configuré.
 # Contenu : copies quotidiennes de la base (faites par la plateforme), fichiers des commandes, photos, rapports, logo, cachet.
 # Exclus : la base en cours d'écriture (sa copie du jour est dans sauvegardes/) et la clé des secrets (gardez FAZA_SECRET_KEY à part).
 #

@@ -9,7 +9,7 @@ AR.update({
     'cfg_aria': 'معاينة الكأس', 'cfg_each': 'للقطعة', 'cfg_qty_disc': 'من', 'cfg_pcs': 'قطعة',
     'f_ok': 'شكراً، تم استلام طلبك. سنرد عليك خلال 24 ساعة.', 'f_wa': 'أرسلوا طلبكم على واتساب بنقرة واحدة:', 'f_err': 'تعذر الإرسال. راسلونا على: ',
     'ref_ko': 'رمز غير معروف (تثبّت من 6 أحرف).', 'ref_ok': 'الرمز صحيح : أحالك ', 'nav_devis': 'اطلب عرض سعر', 'acc_label': 'حسابي', 'nav_compose': 'صمّم الكأس متاعك', 'nav_troph': 'كؤوس وميداليات', 'nav_laser': 'نقش وقص بالليزر', 'nav_3d': 'طباعة ثلاثية الأبعاد', 'nav_cadeaux': 'هدايا مخصصة', 'nav_cart': 'السلة', 'nav_tarifs': 'الأسعار', 'shop_add': 'زيد للسلة', 'from': 'من',
-    'h3_print': 'طباعة ثلاثية الأبعاد جارية', 'h3_laser': 'نقش البلكسي بالليزر', 'h3_done': 'مراقبة الجودة: مقبول', 'h3_matF': 'PLA حريري أزرق ورمادي', 'h3_plexi': 'بلكسي 3 مم', 'h3_power': 'القوة 60%', 'h3_prog': 'التقدم',
+    'h3_print': 'طباعة ثلاثية الأبعاد جارية', 'h3_laser': 'نقش البلكسي بالليزر', 'h3_done': 'مراقبة الجودة: مقبول', 'h3_matF': 'PLA حريري أزرق وفضي', 'h3_plexi': 'بلكسي 3 مم', 'h3_power': 'القوة 60%', 'h3_prog': 'التقدم',
 })
 ARROW = ic('arrow')
 
@@ -145,7 +145,7 @@ def contact_short():
 
 home = f'''
 <section class="hero3d{' split' if VARIANT == 'b' else ''}" id="hero3d" data-mode="logo">
-  <div class="stage"><canvas id="heroCanvas" aria-label="Logo FAZA 3D en relief, imprimé en 3D"></canvas>
+  <div class="stage"><canvas id="heroCanvas" aria-label="Logo Copy Store en relief, imprimé en 3D"></canvas>
   </div>
   {''.join(f'<span hidden id="pcl_{k}" data-href="{link}"></span>' for k, fr, ar, link in PRODS3D)}
   <div class="wrap">
@@ -190,8 +190,8 @@ home = f'''
 {open(os.path.join(SRC, 'legacy', 'ai-box.html'), encoding='utf-8').read()}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>'''
 home = home.replace('{CONTACT}', contact_info()).replace('{FORM}', devis_form())
-page('/', 'FAZA 3D · Impression 3D et découpe laser', 'FAZA 3D · طباعة ثلاثية الأبعاد وقص بالليزر',
-     "FAZA 3D, atelier d'impression 3D, découpe et gravure laser et scan 3D à Tunis : trophées, plaques gravées, cadeaux personnalisés, maquettes et prototypes. Devis gratuit sous 24 h.",
+page('/', 'Copy Store · Impression 3D et découpe laser', 'Copy Store · طباعة ثلاثية الأبعاد وقص بالليزر',
+     "Copy Store, atelier d'impression 3D, découpe et gravure laser et scan 3D à Tunis : trophées, plaques gravées, cadeaux personnalisés, maquettes et prototypes. Devis gratuit sous 24 h.",
      home, scripts=['hero3d-logo.js' if HERO == 'logo' else 'hero3d.js', 'assistant.js', 'boutique.js', 'devis.js'], ld=LD_BUSINESS,
      og_desc='Trophées, plaques gravées, cadeaux personnalisés, maquettes et prototypes. Devis gratuit sous 24 h.',
      head_extra='<link rel="alternate" hreflang="fr" href="https://faza3d.tn/"><link rel="alternate" hreflang="ar" href="https://faza3d.tn/ar/"><link rel="alternate" hreflang="x-default" href="https://faza3d.tn/">\n')
@@ -220,7 +220,7 @@ cfg = f'''<div class="plate cfg" id="composer">
 
 # ================= BOUTIQUE =================
 FILTERS = [('all', 'fl_all', 'Tout', 'الكل'), ('trophees', 'fl_tr', 'Trophées', 'كؤوس'), ('gravure', 'fl_gr', 'Gravure', 'نقش'), ('cadeaux', 'fl_ca', 'Cadeaux', 'هدايا'), ('impression', 'fl_3d', 'Impression 3D', 'طباعة 3D')]
-page('/boutique/', 'Boutique FAZA 3D · Trophées, plaques gravées et cadeaux à commander', 'متجر FAZA 3D · كؤوس، لوحات منقوشة وهدايا',
+page('/boutique/', 'Boutique Copy Store · Trophées, plaques gravées et cadeaux à commander', 'متجر Copy Store · كؤوس، لوحات منقوشة وهدايا',
      'Commandez en ligne trophées, plaques gravées, lampes photo et porte-clés personnalisés, fabriqués à Tunis. Prix affichés, confirmation par l’atelier.',
      phead('nav_shop', 'Boutique', None, 'b_h1', 'Boutique', 'المتجر', 'b_lead2', 'Ajoutez vos produits au panier : l’atelier vous rappelle pour confirmer le prix et la date.', 'زيد المنتجات للسلة: الورشة تكلمك باش تأكد السعر والتاريخ.',
            f'<a class="btn primary" href="/panier/">{t("nav_cart", "Panier")}</a>') + f'''
@@ -306,8 +306,8 @@ subnav = '<nav class="subnav" aria-label="Services"><div class="wrap">' + ''.joi
 EST_PAGE = EST_HTML.replace('<div class="est" id="estimer" style="margin-top:64px">', '<div class="est" id="estimer">')
 services = phead('nav_est', 'Estimation 3D', None, 'es_h1', 'Estimer le prix d’un fichier 3D', 'قدّر سعر ملف 3D', 'es_lead1', 'Déposez votre fichier STL, une photo ou un logo : vous voyez l’aperçu en 3D, le poids, le temps d’impression et un prix estimé.', 'حط ملف STL، صورة ولا شعار: تشوف المعاينة 3D، الوزن، وقت الطباعة وسعر تقريبي.') + f'''
 <section class="sec"><div class="wrap">{EST_PAGE}</div></section>'''
-page('/services/', 'Estimation 3D · prix d’une impression 3D · FAZA 3D', 'تقدير سعر الطباعة ثلاثية الأبعاد · FAZA 3D',
-     'Déposez votre fichier STL, une photo ou un logo et obtenez un aperçu 3D, le poids, le temps d’impression et un prix estimé. Atelier FAZA 3D, Charguia 2, Ariana.',
+page('/services/', 'Estimation 3D · prix d’une impression 3D · Copy Store', 'تقدير سعر الطباعة ثلاثية الأبعاد · Copy Store',
+     'Déposez votre fichier STL, une photo ou un logo et obtenez un aperçu 3D, le poids, le temps d’impression et un prix estimé. Atelier Copy Store, Charguia 2, Ariana.',
      services + '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>', scripts=['estimateur.js', 'devis.js'])
 
 # ================= ENTREPRISES =================
@@ -335,18 +335,18 @@ pro = phead('nav_pro', 'Entreprises et écoles', None, 'pr_h1b', 'Entreprises, �
   </div>
   <div>{devis_form('Troph')}</div>
 </div></section>'''
-page('/entreprises/', 'Cadeaux d’entreprise, trophées et signalétique en série · FAZA 3D Tunis', 'هدايا الشركات وكؤوس ولافتات بالجملة · FAZA 3D',
+page('/entreprises/', 'Cadeaux d’entreprise, trophées et signalétique en série · Copy Store Tunis', 'هدايا الشركات وكؤوس ولافتات بالجملة · Copy Store',
      'Commandes en série pour entreprises, écoles et clubs en Tunisie : cadeaux clients gravés, trophées, médailles, plaques et signalétique. Prix dégressifs, facture avec TVA.',
      pro, scripts=['devis.js'], ld=service_ld('Commandes en série pour entreprises et écoles', '/entreprises/', 'Cadeaux d’entreprise, trophées, plaques et signalétique en série.'))
 
 # ================= L'ATELIER =================
-atelier = phead('nav_about', 'L’atelier', None, 'ab_h1b', 'L’atelier FAZA 3D', 'ورشة FAZA 3D', 'ab_lead2', 'Notre atelier se trouve à Charguia 2 (Ariana). Toutes les pièces y sont conçues et fabriquées.', 'الورشة متاعنا في الشرقية 2 (أريانة). كل القطع تتصمم وتتصنع غادي.') + f'''
+atelier = phead('nav_about', 'L’atelier', None, 'ab_h1b', 'L’atelier Copy Store', 'ورشة Copy Store', 'ab_lead2', 'Notre atelier se trouve à Charguia 2 (Ariana). Toutes les pièces y sont conçues et fabriquées.', 'الورشة متاعنا في الشرقية 2 (أريانة). كل القطع تتصمم وتتصنع غادي.') + f'''
 <section class="sec" id="realisations"><div class="wrap">
   <div class="sec-head"><div>{t('r_h2', 'Nos réalisations', 'إنجازاتنا', 'h2')}</div></div>
   {gallery(8, True)}
 </div></section>'''
-page('/atelier/', 'L’atelier FAZA 3D · machines, réalisations et équipe à Charguia, Ariana', 'ورشة FAZA 3D · الشرقية، أريانة',
-     'L’atelier FAZA 3D à Charguia 2, Ariana : imprimantes Bambu Lab P1S, découpe et gravure laser CO2, finitions à la main, réalisations et équipe.', atelier)
+page('/atelier/', 'L’atelier Copy Store · machines, réalisations et équipe à Charguia, Ariana', 'ورشة Copy Store · الشرقية، أريانة',
+     'L’atelier Copy Store à Charguia 2, Ariana : imprimantes Bambu Lab P1S, découpe et gravure laser CO2, finitions à la main, réalisations et équipe.', atelier)
 
 # ================= CONTACT (+ questions fréquentes) =================
 QFR = {'q1': 'Je n’ai pas de fichier 3D, est-ce un problème ?', 'q1p': 'Non. Envoyez une photo, un croquis ou une description : nous concevons le modèle et vous l’envoyons pour validation avant fabrication. La conception est comptée dans le devis.',
@@ -376,12 +376,12 @@ contact = phead('nav_contact', 'Contact', None, 'ct_h1', 'Contactez-nous', 'ات
   <div class="sec-head"><div>{t('q_title', 'Questions fréquentes', None, 'h2')}</div></div>
   <div class="faq">{faq_html}</div>
 </div></section>'''
-page('/contact/', 'Contact et devis · FAZA 3D, Charguia 2, Ariana', 'اتصل بنا · FAZA 3D',
-     'Contactez l’atelier FAZA 3D à Charguia 2, Ariana : +216 26 435 135, WhatsApp, e-mail. Demande de devis gratuite, réponse sous 24 h, questions fréquentes.',
+page('/contact/', 'Contact et devis · Copy Store, Charguia 2, Ariana', 'اتصل بنا · Copy Store',
+     'Contactez l’atelier Copy Store à Charguia 2, Ariana : +216 26 435 135, WhatsApp, e-mail. Demande de devis gratuite, réponse sous 24 h, questions fréquentes.',
      contact, scripts=['devis.js'], ld={"@context": "https://schema.org", "@graph": [LD_BUSINESS["@graph"][0], {"@type": "FAQPage", "inLanguage": "fr", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in allq]}]})
 
 # ================= PANIER =================
-page('/panier/', 'Panier · FAZA 3D', 'السلة · FAZA 3D', 'Votre panier FAZA 3D.', phead('nav_cart', 'Panier', None, 'cart_h1', 'Votre panier', 'السلة متاعك', '', '', '') + f'''
+page('/panier/', 'Panier · Copy Store', 'السلة · Copy Store', 'Votre panier Copy Store.', phead('nav_cart', 'Panier', None, 'cart_h1', 'Votre panier', 'السلة متاعك', '', '', '') + f'''
 <section class="sec"><div class="wrap">
   <div id="cartDone" class="form empty" hidden>{t('co_done_t', 'Commande envoyée, merci !', 'تبعثت الطلبية، يعطيك الصحة!', 'h2')}{t('co_done', 'L’atelier vous appelle ou vous écrit sur WhatsApp pour confirmer le prix exact et la date. Vous recevrez ensuite un lien pour suivre la fabrication.', 'الورشة تكلمك ولا تبعثلك على واتساب باش تأكد السعر والتاريخ. من بعد يوصلك رابط باش تتابع التصنيع.', 'p')}<a class="btn primary" href="/boutique/">{t('co_back', 'Continuer mes achats', 'كمّل التسوق')}</a></div>
   <div id="cartEmpty" class="form empty" hidden>{t('cart_empty_t', 'Votre panier est vide', 'السلة فارغة', 'h2')}{t('cart_empty2', 'Ajoutez des produits depuis la boutique, ou demandez un devis pour une pièce sur mesure.', 'زيد منتجات من المتجر، ولا اطلب عرض سعر لقطعة حسب الطلب.', 'p')}<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="/boutique/">{t('hm_allshop', 'Toute la boutique')}</a><a class="btn line" href="/#devis">{t('nav_devis', 'Demander un devis')}</a></div></div>
@@ -446,9 +446,9 @@ compte = f'''
     </div>
   </div>
 </div></section>'''
-page('/compte/', 'Mon espace client · FAZA 3D', 'حسابي · FAZA 3D', 'Suivez vos commandes, acceptez vos devis et téléchargez vos factures FAZA 3D.',
+page('/compte/', 'Mon espace client · Copy Store', 'حسابي · Copy Store', 'Suivez vos commandes, acceptez vos devis et téléchargez vos factures Copy Store.',
      phead('acc_label', 'Mon espace', None, 'e_title', 'Suivez vos commandes, acceptez vos devis, téléchargez vos factures', None, '', '', '') + compte, scripts=['compte.js'], noindex=True)
 
 # ================= 404 =================
 p404 = f'''<section class="sec"><div class="wrap">{t('nf_h', 'Cette page n’existe pas (ou plus).', 'الصفحة هذي ما عادش موجودة.', 'h1')}{t('nf_p', 'Le site a changé : retrouvez nos services, la boutique et votre espace client depuis le menu.', 'الموقع تبدّل: تلقى الخدمات والمتجر وحسابك من القائمة.', 'p', 'class="lead"')}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px"><a class="btn primary" href="/">{t('cr_home', 'Accueil', 'الرئيسية')}</a><a class="btn line" href="/boutique/">{t('nav_shop', 'Boutique')}</a><a class="btn line" href="/contact/">{t('nav_contact', 'Contact')}</a></div></div></section>'''
-page('/404.html', 'Page introuvable · FAZA 3D', 'الصفحة غير موجودة · FAZA 3D', 'Page introuvable.', p404, noindex=True)
+page('/404.html', 'Page introuvable · Copy Store', 'الصفحة غير موجودة · Copy Store', 'Page introuvable.', p404, noindex=True)

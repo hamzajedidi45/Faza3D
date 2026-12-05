@@ -1,8 +1,8 @@
-// FAZA 3D Atelier : serveur de la plateforme (version 4)
+// Copy Store Atelier : serveur de la plateforme (version 4)
 // Base de données, comptes, synchronisation entre postes, messagerie, imprimantes, devis et factures, connexions externes.
 // Lancement manuel : node pont.js   (l'installation Windows le lance toute seule au démarrage du PC)
 'use strict';
-const VERSION = '4.12.1';
+const VERSION = '4.13.0';
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -252,6 +252,14 @@ function writer(user, role, events) {
 /*  Devis et factures                                                   */
 /* =================================================================== */
 const params = () => base.setting('params', {}) || {};
+// 4.13 : nouveau nom commercial « Copy Store » — une seule fois, remplace l'ancien nom dans les réglages enregistrés (société, textes du site, signatures…)
+try {
+  if (!base.meta('rebrand_copystore')) {
+    const p = base.setting('params', null);
+    if (p) { const j = JSON.stringify(p).replace(/FAZA 3D|Faza 3D|FAZA3D(?![-_A-Za-z])/g, 'Copy Store'); if (j !== JSON.stringify(p)) base.setSetting('params', JSON.parse(j), 'système'); }
+    base.setMeta('rebrand_copystore', Date.now());
+  }
+} catch (e) { console.error('! Renommage Copy Store :', e.message); }
 function clientInfo(id, fallback) {
   const c = id && base.get('clients', id);
   return c ? { name: c.name, phone: c.phone, email: c.email, address: c.address, mf: c.mf } : { name: fallback || '' };
@@ -281,10 +289,10 @@ function ensureInvoice(o, user, redo) {
   const y = new Date().getFullYear();
   if (!o.invoice && !base.meta(`num_FAZA_${y}`)) {
     // reprise : ne jamais redonner un numéro déjà utilisé (factures de la version précédente)
-    const max = base.db.prepare("SELECT invoice_no FROM orders WHERE invoice_no LIKE ?").all(`FAZA-${y}-%`).map(r => parseInt(String(r.invoice_no).split('-').pop(), 10)).filter(n => !isNaN(n));
+    const max = base.db.prepare("SELECT invoice_no FROM orders WHERE invoice_no LIKE ?").all(`%-${y}-%`).map(r => parseInt(String(r.invoice_no).split('-').pop(), 10)).filter(n => !isNaN(n));
     if (max.length) base.setMeta(`num_FAZA_${y}`, Math.max(...max));
   }
-  const no = o.invoice ? o.invoice.no : base.nextNumber('FAZA', y);
+  const no = o.invoice ? o.invoice.no : base.nextNumber('FAZA', y).replace(/^FAZA-/, 'CS-');   // numéro affiché CS-AAAA-0001 (compteur interne inchangé)
   const at = o.invoice && redo ? o.invoice.at : Date.now();
   o.invoice = { no, at, doc };
   // code du QR de vérification : distinct du lien de suivi (une facture transmise ne donne pas accès à l'espace client)
@@ -311,7 +319,7 @@ async function certificates() {
   const caKeyF = path.join(CERTS, 'autorite.key'), caCrtF = path.join(CERTS, 'autorite.crt');
   const keyF = path.join(CERTS, 'serveur.key'), crtF = path.join(CERTS, 'serveur.crt');
   if (!fs.existsSync(caKeyF) || !fs.existsSync(caCrtF)) {
-    const ca = await selfsigned.generate([{ name: 'commonName', value: 'FAZA 3D Atelier - autorite locale' }, { name: 'organizationName', value: 'FAZA 3D' }], {
+    const ca = await selfsigned.generate([{ name: 'commonName', value: 'Copy Store Atelier - autorite locale' }, { name: 'organizationName', value: 'Copy Store' }], {
       keySize: 2048, algorithm: 'sha256', notAfterDate: new Date(Date.now() + 3650 * 864e5),
       extensions: [{ name: 'basicConstraints', cA: true, critical: true }, { name: 'keyUsage', keyCertSign: true, cRLSign: true, critical: true }],
     });
@@ -458,7 +466,7 @@ route('POST', '/api/setup', null, async (ctx) => {
   try { fs.unlinkSync(CODE_FILE); } catch {}
   const sid = auth.open(auth.user(name), ctx.ip);
   ctx.headers['Set-Cookie'] = cookie(sid, 12 * 3600);
-  postMessage('general', SYS, `Bienvenue sur la plateforme FAZA 3D, ${name}. Créez les comptes de l'équipe dans Paramètres › Équipe et accès.`);
+  postMessage('general', SYS, `Bienvenue sur la plateforme Copy Store, ${name}. Créez les comptes de l'équipe dans Paramètres › Équipe et accès.`);
   return { user: { name, role: 'admin' } };
 });
 route('POST', '/api/login', null, async (ctx) => {
@@ -678,7 +686,7 @@ function ensureCert() {
   try {
     const co = params().company || {}; const pki = m.forge.pki; const keys = pki.rsa.generateKeyPair(2048); const cert = pki.createCertificate();
     cert.publicKey = keys.publicKey; cert.serialNumber = Date.now().toString(16); cert.validity.notBefore = new Date(); cert.validity.notAfter = new Date(Date.now() + 10 * 365.25 * 86400e3);
-    const attrs = [{ name: 'commonName', value: co.name || co.brand || 'FAZA 3D' }, { name: 'organizationName', value: co.name || 'FAZA 3D' }, { name: 'countryName', value: 'TN' }];
+    const attrs = [{ name: 'commonName', value: co.name || co.brand || 'Copy Store' }, { name: 'organizationName', value: co.name || 'Copy Store' }, { name: 'countryName', value: 'TN' }];
     cert.setSubject(attrs); cert.setIssuer(attrs); cert.setExtensions([{ name: 'basicConstraints', cA: false }, { name: 'keyUsage', digitalSignature: true, nonRepudiation: true }]);
     cert.sign(keys.privateKey, m.forge.md.sha256.create());
     const pass = crypto.randomBytes(12).toString('hex');
@@ -691,7 +699,7 @@ function ensureCert() {
 function signActive() { return !!((params().company || {}).signPdf !== false && loadSign() && ensureCert()); }
 async function signBuffer(buf, reason) {
   const m = loadSign(); const co = params().company || {};
-  const ph = m.plain({ pdfBuffer: buf, reason: reason || 'Document FAZA 3D', contactInfo: co.email || '', name: co.name || 'FAZA 3D', location: co.city || co.address || 'Tunis', signatureLength: 16384 });
+  const ph = m.plain({ pdfBuffer: buf, reason: reason || 'Document Copy Store', contactInfo: co.email || '', name: co.name || 'Copy Store', location: co.city || co.address || 'Tunis', signatureLength: 16384 });
   return new m.SignPdf().sign(ph, new m.P12Signer(fs.readFileSync(certFile()), { passphrase: secrets.get().p12Pass || '' }));
 }
 // tous les PDF (facture, devis, avoir, bon) passent ici : cachet + signature électronique si réglés
@@ -1006,7 +1014,7 @@ const DAY = 86400e3;
 const phoneWA = (p) => { let n = String(p || '').replace(/\D/g, ''); if (n.length === 8) n = '216' + n; if (n.startsWith('00')) n = n.slice(2); return n; };
 const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || ''));
 const smtpOk = () => { const st = secrets.get().smtp || {}; return !!(st.host && st.user); };
-const brand = () => (params().company || {}).brand || 'FAZA 3D';
+const brand = () => (params().company || {}).brand || 'Copy Store';
 const MOD = require('./public/modeles.js');
 const EVT = require('./public/evenements.js');
 // Modèle de message : texte personnalisé (Paramètres › Modèles de messages) ou texte par défaut, variables remplacées
@@ -1018,7 +1026,7 @@ function mailHtml(text) {
   // site public (faza3d.tn), pas l'adresse de la plateforme ; le logo y est hébergé (site/logo-signature.png)
   const sp = (co.sitePublic || '').replace(/\/+$/, '');
   const web = (co.website || (sp && !/\/\/atelier\./.test(sp) ? sp : 'https://faza3d.tn')).replace(/\/+$/, '');
-  const brandName = co.brand || 'FAZA 3D';
+  const brandName = co.brand || 'Copy Store';
   const line2 = [co.phone ? `<b style="color:#0A1628">Tél.</b> ${esc(co.phone)}` : '', co.email ? `<b style="color:#0A1628">E-mail</b> <a href="mailto:${esc(co.email)}" style="color:#33415A;text-decoration:none">${esc(co.email)}</a>` : ''].filter(Boolean).join(' &nbsp;<span style="color:#1E6FF0">|</span>&nbsp; ');
   const line3 = [`<a href="${esc(web)}" style="color:#1E6FF0;text-decoration:none;font-weight:bold">${esc(web.replace(/^https?:\/\//, ''))}</a>`, co.address ? esc(co.address) : ''].filter(Boolean).join(' &nbsp;<span style="color:#1E6FF0">|</span>&nbsp; ');
   const sig = `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;border-collapse:collapse;margin-top:6px"><tr>
@@ -1169,7 +1177,7 @@ route('GET', '/api/orders/:id/etiquette', ALL, async (ctx) => {
   .q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm}.q svg{width:28mm;height:28mm}.q span{font-size:7pt;color:#555;text-align:center}
   .frag{display:inline-block;border:1.5px solid #0B1830;border-radius:3px;padding:0 2mm;font-size:8pt;font-weight:700;margin-top:2mm}
   @media screen{body{background:#eee;padding:10mm}.l{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}}</style></head><body>
-  <div class="l"><div style="display:flex;flex-direction:column;min-width:0"><div class="b">${e(co.brand || 'FAZA 3D')}</div><div class="id">${e(o.id)}</div><div class="c">${e(c.name || o.client)}</div>${c.phone ? `<div class="p">${e(c.phone)}</div>` : ''}<div class="p">${e(o.product)}${o.qty > 1 ? ' × ' + e(o.qty) : ''}</div><span class="frag">FRAGILE · NE PAS ÉCRASER</span><div class="s">${o.due ? 'Prévu le ' + new Date(o.due).toLocaleDateString('fr-TN') + ' · ' : ''}${e(co.phone || '')}</div></div>
+  <div class="l"><div style="display:flex;flex-direction:column;min-width:0"><div class="b">${e(co.brand || 'Copy Store')}</div><div class="id">${e(o.id)}</div><div class="c">${e(c.name || o.client)}</div>${c.phone ? `<div class="p">${e(c.phone)}</div>` : ''}<div class="p">${e(o.product)}${o.qty > 1 ? ' × ' + e(o.qty) : ''}</div><span class="frag">FRAGILE · NE PAS ÉCRASER</span><div class="s">${o.due ? 'Prévu le ' + new Date(o.due).toLocaleDateString('fr-TN') + ' · ' : ''}${e(co.phone || '')}</div></div>
   <div class="q">${qr}<span>${link ? 'Suivi de la commande' : e(o.id)}</span></div></div>
   <script>setTimeout(()=>window.print(),300)</script></body></html>`;
   send(ctx.res, 200, html, 'text/html; charset=utf-8'); return ctx.KEEP;
@@ -1326,11 +1334,11 @@ route('POST', '/api/push/fcm/test', ADM, async (ctx) => {
   if (!fcmCfg()) throw httpErr(400, 'Collez d’abord la clé Firebase et cochez Actif.');
   await fcmAccess();
   const mine = base.db.prepare('SELECT COUNT(*) n FROM fcm_tokens WHERE user=?').get(ctx.session.name).n;
-  if (mine) await fcmSend([ctx.session.name], { title: 'FAZA 3D Atelier', body: 'Test des notifications Google : ça marche.', url: '/#aujourdhui' });
+  if (mine) await fcmSend([ctx.session.name], { title: 'Copy Store Atelier', body: 'Test des notifications Google : ça marche.', url: '/#aujourdhui' });
   return { note: 'Clé Firebase acceptée par Google (projet ' + fcmProject() + '). ' + (mine ? 'Notification de test envoyée à vos ' + mine + ' téléphone(s).' : 'Aucun téléphone enregistré pour votre compte : installez l’app 4.6 et connectez-vous.') };
 });
 route('DELETE', '/api/push/subscribe', ALL, async (ctx) => { const b = await readJSON(ctx.req); base.db.prepare('DELETE FROM push_subs WHERE endpoint=? AND user=?').run(String(b.endpoint || ''), ctx.session.name); return { ok: true }; });
-route('POST', '/api/push/test', ALL, async (ctx) => { await push([ctx.session.name], { title: 'FAZA 3D Atelier', body: 'Les notifications fonctionnent sur cet appareil.', tag: 'test', force: true }); return { ok: true }; });
+route('POST', '/api/push/test', ALL, async (ctx) => { await push([ctx.session.name], { title: 'Copy Store Atelier', body: 'Les notifications fonctionnent sur cet appareil.', tag: 'test', force: true }); return { ok: true }; });
 
 /* ---------- Fichiers joints aux commandes ---------- */
 const FILE_EXT = /\.(stl|3mf|obj|step|stp|svg|dxf|pdf|png|jpe?g|webp|ai|zip|gcode|bgcode|f3d|skp|docx?|xlsx?)$/i;
@@ -1464,7 +1472,7 @@ route('POST', '/api/rapports/generer', ADM, async (ctx) => {
 async function sendReport(r, y, m) {
   const emails = String((params().company || {}).rapportEmails || '').split(/[;,\s]+/).filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   if (!emails.length) return false;
-  await conn.sendMail({ to: emails.join(', '), subject: `${(params().company || {}).brand || 'FAZA 3D'} : rapport de ${rapport.MONTHS[m]} ${y}`, text: `Bonjour,\n\nVeuillez trouver ci-joint le rapport mensuel de l'atelier pour ${rapport.MONTHS[m]} ${y}.\n\nCA HT livré : ${pdf.fmt(r.data.ca, 0)} DT (plan ${pdf.fmt(r.data.plan, 0)} DT) · dépenses HT : ${pdf.fmt(r.data.expHT, 0)} DT · encaissé : ${pdf.fmt(r.data.encaisse, 0)} DT.\n\nRapport généré automatiquement par la plateforme.`, attachments: [{ filename: r.name, content: r.buf }, ...(r.excel ? [{ filename: r.excel.name, content: r.excel.buf }] : [])] });
+  await conn.sendMail({ to: emails.join(', '), subject: `${(params().company || {}).brand || 'Copy Store'} : rapport de ${rapport.MONTHS[m]} ${y}`, text: `Bonjour,\n\nVeuillez trouver ci-joint le rapport mensuel de l'atelier pour ${rapport.MONTHS[m]} ${y}.\n\nCA HT livré : ${pdf.fmt(r.data.ca, 0)} DT (plan ${pdf.fmt(r.data.plan, 0)} DT) · dépenses HT : ${pdf.fmt(r.data.expHT, 0)} DT · encaissé : ${pdf.fmt(r.data.encaisse, 0)} DT.\n\nRapport généré automatiquement par la plateforme.`, attachments: [{ filename: r.name, content: r.buf }, ...(r.excel ? [{ filename: r.excel.name, content: r.excel.buf }] : [])] });
   return true;
 }
 async function monthlyReportJob() {
@@ -1496,7 +1504,7 @@ setInterval(() => {
 function publicQuote(q) {
   const t = pdf.totals({ lines: q.lines || [], discountPct: +q.discountPct || 0, vat: q.vat != null ? +q.vat : 19, timbre: q.timbre != null ? +q.timbre : 0 });
   const c = params().company || {};
-  return { no: q.no, at: q.at, client: q.client, lines: (q.lines || []).map(l => ({ label: l.label, qty: +l.qty || 0, pu: +l.pu || 0 })), discountPct: +q.discountPct || 0, vat: q.vat != null ? +q.vat : 19, timbre: q.timbre != null ? +q.timbre : 0, totals: { ht: t.ht, tva: t.tva, timbre: t.timbre, ttc: t.ttc }, validityDays: +q.validityDays || 30, leadText: q.leadText, notes: q.notes, status: q.status, acceptedAt: q.acceptedAt || null, acceptedBy: q.acceptedBy || null, orderId: q.orderId || null, expired: (q.at || 0) + ((+q.validityDays || 30) * 864e5) < Date.now(), company: { brand: c.brand || 'FAZA 3D', name: c.name, phone: c.phone, email: c.email, address: c.address, terms: c.devisConditions } };
+  return { no: q.no, at: q.at, client: q.client, lines: (q.lines || []).map(l => ({ label: l.label, qty: +l.qty || 0, pu: +l.pu || 0 })), discountPct: +q.discountPct || 0, vat: q.vat != null ? +q.vat : 19, timbre: q.timbre != null ? +q.timbre : 0, totals: { ht: t.ht, tva: t.tva, timbre: t.timbre, ttc: t.ttc }, validityDays: +q.validityDays || 30, leadText: q.leadText, notes: q.notes, status: q.status, acceptedAt: q.acceptedAt || null, acceptedBy: q.acceptedBy || null, orderId: q.orderId || null, expired: (q.at || 0) + ((+q.validityDays || 30) * 864e5) < Date.now(), company: { brand: c.brand || 'Copy Store', name: c.name, phone: c.phone, email: c.email, address: c.address, terms: c.devisConditions } };
 }
 route('GET', '/api/public/devis/:token', null, (ctx) => { publicRate(ctx.realIp); const q = base.byToken('quotes', ctx.params.token); if (!q) throw httpErr(404, 'Devis introuvable.'); return publicQuote(q); });
 route('GET', '/api/public/devis/:token/pdf', null, async (ctx) => {
@@ -1537,7 +1545,7 @@ route('GET', '/api/public/verif/:token', null, (ctx) => {
   if (!o || !o.invoice) throw httpErr(404, 'Aucune facture ne correspond à ce code.');
   const co = params().company || {}; const t = pdf.totals(o.invoice.doc || orderDoc(o));
   const paid = (o.payments || []).reduce((a, p) => a + (+p.amount || 0), 0);
-  const r = { no: o.invoice.no, at: o.invoice.at, client: o.client, ttc: +t.ttc.toFixed(3), paid: +paid.toFixed(3), issuer: co.name || 'FAZA 3D', mf: co.mf || '', signed: signActive(), order: o.id, product: o.product, qty: o.qty };
+  const r = { no: o.invoice.no, at: o.invoice.at, client: o.client, ttc: +t.ttc.toFixed(3), paid: +paid.toFixed(3), issuer: co.name || 'Copy Store', mf: co.mf || '', signed: signActive(), order: o.id, product: o.product, qty: o.qty };
   if (o.creditNote) r.avoir = { no: o.creditNote.no, at: o.creditNote.at, total: o.creditNote.total };
   return r;
 });
@@ -1545,7 +1553,7 @@ route('GET', '/api/public/suivi/:token', null, (ctx) => {
   publicRate(ctx.realIp); const o = base.byToken('orders', ctx.params.token); if (!o) throw httpErr(404, 'Commande introuvable.');
   const c = params().company || {}; const st = stageOf(o);
   const steps = ['cmd', 'cao', 'val', 'prod', 'fin', 'qc', 'pack', 'done'];
-  return { pay: payInfo(o), id: o.id, product: o.product, qty: o.qty, client: o.client, stage: st, stageIndex: steps.indexOf(st), hist: (o.hist || []).map(h => ({ stage: h.stage, at: h.at })), due: o.due, ready: ['pack', 'done'].includes(st), delivered: st === 'done', photos: ['pack', 'done'].includes(st) ? (o.photos || []).slice(-3) : [], company: { brand: c.brand || 'FAZA 3D', phone: c.phone, address: c.address } };
+  return { pay: payInfo(o), id: o.id, product: o.product, qty: o.qty, client: o.client, stage: st, stageIndex: steps.indexOf(st), hist: (o.hist || []).map(h => ({ stage: h.stage, at: h.at })), due: o.due, ready: ['pack', 'done'].includes(st), delivered: st === 'done', photos: ['pack', 'done'].includes(st) ? (o.photos || []).slice(-3) : [], company: { brand: c.brand || 'Copy Store', phone: c.phone, address: c.address } };
 });
 route('GET', '/api/public/photo/:token/:name', null, (ctx) => {
   publicRate(ctx.realIp);
@@ -1589,10 +1597,10 @@ async function clientStageMail(o, stage) {
     stage === 'pack' ? `Vous pouvez venir la récupérer à l'atelier${co.address ? ' (' + co.address + ')' : ''}${co.hours ? ', ' + co.hours : ''}, ou nous écrire pour la livraison.` + (rest > 0 ? ` Reste à régler : ${rest.toFixed(3)} TND.` : '') : '',
     stage === 'done' ? 'Merci pour votre confiance. Un avis ou une photo de la pièce en place nous ferait très plaisir !' : '',
     link ? `Suivi en ligne : ${link}` : '', '',
-    `— ${co.brand || 'FAZA 3D'}${co.phone ? ' · ' + co.phone : ''}`, '', '——', '',
+    `— ${co.brand || 'Copy Store'}${co.phone ? ' · ' + co.phone : ''}`, '', '——', '',
     `${msg.ar} : ${o.product || ''} (${o.id}).`, link ? `المتابعة : ${link}` : '',
   ].filter(l => l !== '' || true).join('\n').replace(/\n{3,}/g, '\n\n');
-  await conn.sendMail({ to: c.email, subject: `${msg.fr} · ${o.id} · ${co.brand || 'FAZA 3D'}`, text: lines, html: mailHtml(lines) });
+  await conn.sendMail({ to: c.email, subject: `${msg.fr} · ${o.id} · ${co.brand || 'Copy Store'}`, text: lines, html: mailHtml(lines) });
   base.audit('système', 'e-mail client', 'orders', o.id, stage);
 }
 
@@ -1605,7 +1613,7 @@ function payInfo(o) {
   const open = rest > 0 && !['done'].includes(stageOf(o));
   const co = params().company || {}; const d17 = String(co.d17 || '').replace(/[^\d+ ]/g, '').trim();
   return { ttc, paid, rest, online: !!(p && publicBase() && open), provider: p ? p.provider : null, acompte, acomptePct: pct,
-    d17: open && d17 ? { numero: d17, nom: String(co.d17Nom || co.name || co.brand || 'FAZA 3D').slice(0, 80), ref: o.id } : null };
+    d17: open && d17 ? { numero: d17, nom: String(co.d17Nom || co.name || co.brand || 'Copy Store').slice(0, 80), ref: o.id } : null };
 }
 // paiement D17 (portefeuille de La Poste) : pas d'API marchande, le client paie dans son app D17 puis le signale ;
 // l'équipe vérifie dans l'app D17 et enregistre le règlement (mode « D17 / mobile »).
@@ -1765,12 +1773,12 @@ function assistantSystem(lang) {
   const p = params(); const c = p.company || {}; const st = p.site || {}; const t = st.tarif || {};
   const base = publicBase();
   return [
-    `Tu es l'assistant de FAZA 3D, un atelier de fabrication numérique à Tunis (impression 3D, découpe et gravure laser CO2, scan 3D). Tu t'appelles « FAZA ». Tu parles comme un Tunisien chaleureux : ${lang === 'ar' ? ASSIST_LANG.ar : 'si le visiteur écrit en tunisien ou en arabe, réponds en darija tunisienne (حروف عربية) ; sinon en français simple.'} Réponses courtes (2 à 5 phrases), concrètes, sans inventer.`,
+    `Tu es l'assistant de Copy Store, un atelier de fabrication numérique à Tunis (impression 3D, découpe et gravure laser CO2, scan 3D). Tu t'appelles « FAZA ». Tu parles comme un Tunisien chaleureux : ${lang === 'ar' ? ASSIST_LANG.ar : 'si le visiteur écrit en tunisien ou en arabe, réponds en darija tunisienne (حروف عربية) ; sinon en français simple.'} Réponses courtes (2 à 5 phrases), concrètes, sans inventer.`,
     `Ce que l'atelier fabrique : trophées et médailles (hybrides plexi + 3D), cadeaux d'entreprise au logo (porte-clés, supports, coffrets gravés), plaques et signalétique en plexiglas, cadeaux personnalisés (lithophanes, figurines à partir d'un scan 3D, cadres gravés, déco Ramadan), maquettes d'architecture, modèles anatomiques pour cabinets, prototypes et pièces techniques.`,
     `Prix de départ (HT, TVA 19 % en plus) : porte-clés 3D dès 5 TND (dégressif dès 20) ; plaque gravée plexi A4 dès 25 TND ; lampe lithophane avec socle ${t.lithophane || 55} TND ; trophée hybride 25 cm dès 60 TND (dégressif dès 10) ; maquettes et prototypes sur devis. Remises : -10 % dès 20 pièces, -20 % dès 100. Offre de lancement : -15 % sur la première commande. Conception incluse au-delà d'un seuil, sinon forfait 30 à 150 TND. Délais : goodies et plaques 2-3 jours, lithophanes 3-4 jours, trophées 4-7 jours. Acompte 50 % à la commande, solde à la livraison. Livraison Grand Tunis par coursier, ailleurs par transporteur, ou retrait à l'atelier.`,
     `Sur le site, le visiteur peut déposer un fichier 3D (STL/OBJ), une photo (lithophane) ou un logo (relief) pour voir un aperçu 3D et un prix estimé ; le devis exact arrive sous 24 h. Horaires : ${st.hours || 'Lun–Sam 9h–18h'}. Téléphone / WhatsApp : ${st.whatsapp || c.phone || '[non renseigné]'}. E-mail : ${c.email || '[non renseigné]'}. Adresse : ${c.address || 'Grand Tunis'}.`,
     `Image → objet 3D : quand le visiteur envoie une image (photo ou logo), décris en une phrase ce que tu vois, puis propose le mode : « lithophane » pour une photo (visages, paysages, souvenirs : la photo apparaît quand on éclaire la plaque) ou « relief » pour un logo, un dessin, un texte, une silhouette (le noir ressort en relief sur une plaque ou un porte-clés). Demande ou propose les dimensions réelles en millimètres (largeur ; la hauteur suit les proportions de l'image ; épaisseur 2 à 4 mm pour un relief). Dès que le mode et la largeur sont connus, termine ta réponse par une ligne EXACTEMENT de cette forme : <<MAKE {"mode":"litho"|"relief","width":120,"thickness":3}>> — le site génère alors le modèle 3D à ces dimensions et affiche le prix calculé (tu ne donnes pas de prix toi-même pour ces objets : dis que le prix s'affiche sous l'aperçu). Si le visiteur veut une vraie figurine ou un objet complet en volume à partir d'une photo, explique que ça se fait à l'atelier avec le scanner 3D (sur devis), pas automatiquement.`,
-    `Ton objectif : aider, puis obtenir une demande de devis. Quand le visiteur veut un devis ou une commande, demande-lui (en une fois) son prénom, son numéro de téléphone ou WhatsApp, et ce qu'il veut (objet, quantité, date). Dès que tu as au moins un nom ET un téléphone ou e-mail, termine ta réponse par une ligne EXACTEMENT de cette forme, sur une seule ligne : <<LEAD {"name":"…","phone":"…","email":"…","text":"résumé du besoin, quantité, date"}>> — cette ligne est invisible pour le visiteur et crée la demande dans l'atelier ; dis-lui alors que l'équipe le rappelle sous 24 h. N'invente jamais de prix hors de ceux ci-dessus : pour tout le reste, dis « sur devis ». Ne parle pas d'autres sujets que l'atelier. Si on te demande si tu es un robot, dis que oui, tu es l'assistant automatique de FAZA 3D, et qu'un humain prend le relais dès la demande envoyée.`,
+    `Ton objectif : aider, puis obtenir une demande de devis. Quand le visiteur veut un devis ou une commande, demande-lui (en une fois) son prénom, son numéro de téléphone ou WhatsApp, et ce qu'il veut (objet, quantité, date). Dès que tu as au moins un nom ET un téléphone ou e-mail, termine ta réponse par une ligne EXACTEMENT de cette forme, sur une seule ligne : <<LEAD {"name":"…","phone":"…","email":"…","text":"résumé du besoin, quantité, date"}>> — cette ligne est invisible pour le visiteur et crée la demande dans l'atelier ; dis-lui alors que l'équipe le rappelle sous 24 h. N'invente jamais de prix hors de ceux ci-dessus : pour tout le reste, dis « sur devis ». Ne parle pas d'autres sujets que l'atelier. Si on te demande si tu es un robot, dis que oui, tu es l'assistant automatique de Copy Store, et qu'un humain prend le relais dès la demande envoyée.`,
   ].join('\n\n');
 }
 // plafond quotidien global (FAZA_ASSISTANT_DAILY_LIMIT) : protège la facture de l'API même si les limites par IP sont contournées
@@ -1933,7 +1941,7 @@ function flushVisits() {
 route('GET', '/api/public/info', null, (ctx) => {
   if (!/FAZA3DApp|bot|crawl|spider/i.test(ctx.req.headers['user-agent'] || '')) countVisit();
   const p = params(); const c = p.company || {}; const st = p.site || {};
-  return { brand: c.brand || 'FAZA 3D', phone: c.phone || '', email: c.email || '', address: c.address || '', whatsapp: st.whatsapp || c.phone || '',
+  return { brand: c.brand || 'Copy Store', phone: c.phone || '', email: c.email || '', address: c.address || '', whatsapp: st.whatsapp || c.phone || '',
     instagram: st.instagram || '', facebook: st.facebook || '', tiktok: st.tiktok || '', hours: st.hours || '', tarif: st.tarif || null, plateforme: publicBase(),
     calc: siteCalc(), ia3d: ia3dSite(), machines: machineList().length || 0, textes: siteTextes(), avis: siteAvis(), googleMaps: /^https:\/\//.test(st.googleMaps || '') ? st.googleMaps : '', googleReview: /^https:\/\//.test(c.googleReview || '') ? c.googleReview : '',
     pay: { online: !!(payCfg() && publicBase()), d17: !!String(c.d17 || '').trim(), virement: !!String(c.rib || '').trim() }, realisations: siteGallery().map(g => ({ photo: '/api/public/realisation/' + path.basename(g.u), title: g.title || '', titleAr: g.titleAr || '' })) };
@@ -2011,7 +2019,7 @@ async function claude({ model, system, messages, maxTokens, timeout }) {
   if (!r.ok) { const t = await r.text().catch(() => ''); console.log('! Claude ' + model + ' : ' + r.status + ' ' + t.slice(0, 300)); throw Object.assign(new Error('Claude ' + r.status), { status: r.status }); }
   const j = await r.json(); return (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('').trim();
 }
-const IA3D_SYSTEM = `Tu es l'ingénieur CAO de FAZA 3D, atelier d'impression 3D FDM (imprimantes Bambu Lab avec changeur de couleurs AMS, buse 0,4 mm, PLA/PETG) et de découpe laser en Tunisie.
+const IA3D_SYSTEM = `Tu es l'ingénieur CAO de Copy Store, atelier d'impression 3D FDM (imprimantes Bambu Lab avec changeur de couleurs AMS, buse 0,4 mm, PLA/PETG) et de découpe laser en Tunisie.
 Tu reçois la description d'une pièce (parfois une photo) et tu écris son code OpenSCAD (version 2021.01), prêt à imprimer.
 
 Réponds UNIQUEMENT par un objet JSON valide, sans texte autour ni balises Markdown :
@@ -2244,7 +2252,7 @@ route('GET', '/api/analyse', SALES, (ctx) => {
   const h = base.setting('analyses', []) || [];
   return { chiffres: v, ia: !!claudeKey(), modele: ia3dModel(), derniere: h[0] || null, historique: h.slice(0, 10).map(x => ({ at: x.at, jours: x.jours, resume: x.resume, by: x.by })) };
 });
-const ANALYSE_SYSTEM = `Tu es le conseiller business de FAZA 3D (Copy Store SARL), petit atelier d'impression 3D et de découpe/gravure laser à Charguia 2, Ariana (Tunisie) : trophées hybrides, médailles, plaques gravées, cadeaux personnalisés (lithophanes, porte-clés NFC), pièces techniques et prototypes, clients particuliers, clubs, écoles et entreprises. Ventes par le site faza3d.tn (boutique, devis, estimation 3D), WhatsApp, Instagram/Facebook et le bouche-à-oreille.
+const ANALYSE_SYSTEM = `Tu es le conseiller business de Copy Store SARL, petit atelier d'impression 3D et de découpe/gravure laser à Charguia 2, Ariana (Tunisie) : trophées hybrides, médailles, plaques gravées, cadeaux personnalisés (lithophanes, porte-clés NFC), pièces techniques et prototypes, clients particuliers, clubs, écoles et entreprises. Ventes par le site faza3d.tn (boutique, devis, estimation 3D), WhatsApp, Instagram/Facebook et le bouche-à-oreille.
 Tu reçois les chiffres de l'atelier (JSON) sur une période, comparés à la période précédente. Analyse-les et propose des actions concrètes, réalistes pour une petite équipe et le marché tunisien (saisons : rentrée, fin d'année scolaire, Ramadan et Aïd, mariages en été, fêtes de fin d'année, tournois sportifs).
 Appuie chaque constat sur un chiffre du JSON. N'invente aucun chiffre. Si une donnée manque ou est à zéro, dis ce qu'il faudrait mesurer au lieu d'en tirer une conclusion.
 Réponds UNIQUEMENT par un objet JSON valide :
@@ -2396,7 +2404,7 @@ async function start() {
   });
   front.listen(PORT, HOST, () => {
     const proto = tlsServer ? 'https' : 'http';
-    console.log(`\nFAZA 3D Atelier ${VERSION} : plateforme démarrée.`);
+    console.log(`\nCopy Store Atelier ${VERSION} : plateforme démarrée.`);
     console.log(`  Sur ce PC :        ${proto}://localhost:${PORT}`);
     if (HOST !== '127.0.0.1') {
       console.log(`  Depuis les autres PC du réseau de l'atelier :`);

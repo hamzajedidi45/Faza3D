@@ -1,4 +1,4 @@
-# FAZA 3D Atelier : image de la plateforme (contexte de construction : le dossier atelier/)
+# Copy Store Atelier : image de la plateforme (contexte de construction : le dossier atelier/)
 FROM node:24-bookworm-slim
 
 # ffmpeg sert seulement aux caméras des Bambu Lab X1 reliées en direct au serveur.

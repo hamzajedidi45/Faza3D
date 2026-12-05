@@ -94,7 +94,7 @@ public class FcmService extends com.google.firebase.messaging.FirebaseMessagingS
     Map<String, String> d = msg.getData();
     if (d == null || d.isEmpty()) return;
     long id = 0; try { id = Long.parseLong(d.get("id")); } catch (Exception e) { }
-    String title = d.get("title") != null ? d.get("title") : "FAZA 3D Atelier";
+    String title = d.get("title") != null ? d.get("title") : "Copy Store Atelier";
     String body = d.get("body") != null ? d.get("body") : "";
     String url = d.get("url") != null ? d.get("url") : "/";
     SharedPreferences sp = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);

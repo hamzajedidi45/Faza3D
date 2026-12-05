@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
     box.setOrientation(LinearLayout.VERTICAL);
     box.setPadding(dp(28), dp(64), dp(28), dp(28));
     TextView t = new TextView(this);
-    t.setText("FAZA 3D Atelier");
+    t.setText("Copy Store Atelier");
     t.setTextSize(28); t.setTextColor(Color.parseColor("#E8EEF8")); t.setTypeface(null, android.graphics.Typeface.BOLD);
     box.addView(t);
     TextView s = new TextView(this);
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
       logo.setImageResource(R.drawable.splash_logo); logo.setAdjustViewBounds(true);
       sp.addView(logo, new LinearLayout.LayoutParams(dp(112), dp(140)));
       TextView name = new TextView(this);
-      name.setText("FAZA 3D"); name.setTextSize(26); name.setTextColor(Color.parseColor("#E8EEF8"));
+      name.setText("Copy Store"); name.setTextSize(26); name.setTextColor(Color.parseColor("#E8EEF8"));
       name.setTypeface(null, android.graphics.Typeface.BOLD); name.setGravity(Gravity.CENTER); name.setPadding(0, dp(18), 0, 0);
       sp.addView(name);
       TextView sub = new TextView(this);
@@ -328,7 +328,7 @@ public class MainActivity extends Activity {
     prefs().edit().putBoolean("askedBattery", true).apply();
     new android.app.AlertDialog.Builder(this)
       .setTitle("Notifications instantanées")
-      .setMessage("Pour recevoir les messages et les demandes à la seconde, même écran éteint, autorisez FAZA 3D Atelier à fonctionner en arrière-plan.")
+      .setMessage("Pour recevoir les messages et les demandes à la seconde, même écran éteint, autorisez Copy Store Atelier à fonctionner en arrière-plan.")
       .setPositiveButton("Autoriser", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
         try { startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
         catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception e2) { } }

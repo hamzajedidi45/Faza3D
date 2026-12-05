@@ -1,4 +1,4 @@
-# FAZA 3D : plateforme (atelier) + site client, pour tester sur un PC ou héberger sans EasyPanel.
+# Copy Store : plateforme (atelier) + site client, pour tester sur un PC ou héberger sans EasyPanel.
 # En production sur EasyPanel, ce fichier ne sert pas : voir DEPLOY-EASYPANEL.md.
 #   cp .env.example .env   (puis remplir)
 #   docker compose up -d --build

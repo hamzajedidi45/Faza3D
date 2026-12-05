@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   FAZA 3D Atelier : noyau de l'interface
+   Copy Store Atelier : noyau de l'interface
    (données, synchronisation entre postes, temps réel, navigation, outils)
    ===================================================================== */
 
@@ -31,7 +31,7 @@ const DEF_PARAMS={
  rates:{elec:0.465,maint:0.15,tech:4.8,design:8.2,fixedMonth:1900,machineHoursMonth:250,prepFee:5,fixed:{loyer:600,charges:240,internet:60,hebergement:35,domaine:1,salaires:1900,divers:400},vat:19,timbre:1,fail:8,rs:1,rsMin:1000,resineMl:0.15,nfc:2.5},
  shop:{start:9,end:18,days:[1,2,3,4,5,6]},
  lead:{cmd:4,cao:2,val:24},
- company:{name:'Copy Store SARL',brand:'FAZA 3D',mf:'',rc:'',address:'Tunis',phone:'',email:'',bank:'',rib:'',
+ company:{name:'Copy Store SARL',brand:'Copy Store',mf:'',rc:'',address:'Tunis',phone:'',email:'',bank:'',rib:'',
    devisConditions:'Acompte de 50 % à la commande, solde à la livraison. Prix en dinars tunisiens.',factureConditions:'Paiement à réception de la facture.',sitePublic:'',rapportEmails:''},
  finance:{tresorerieDepart:4500,dateDepart:''},
  site:{url:'',whatsapp:'',instagram:'',facebook:'',tiktok:'',hours:'Lun–Sam 9h–18h',tarif:{printer:'',mat:'pla',remplissage:0.2,gph:14,fin:10,pack:1,marge:50,minimum:15,socle:20}},
@@ -413,7 +413,7 @@ const reminders=()=>DB.clients.map(c=>({c,at:nextEvent(c)})).filter(x=>x.at&&x.a
 function waLink(phone,text){let n=String(phone||'').replace(/\D/g,'');if(n.length===8)n='216'+n;if(n.startsWith('00'))n=n.slice(2);return n?`https://wa.me/${n}?text=${encodeURIComponent(text)}`:null}
 function openWA(phone,text){const l=waLink(phone,text);if(!l)return toast('Ajoutez d’abord un numéro de téléphone.');window.open(l,'_blank','noopener')}
 // Modèles de messages (Paramètres › Modèles de messages) : texte personnalisé ou défaut de modeles.js, {variables} remplacées
-function tplVars(extra){const co=P().company||{};return Object.assign({societe:co.brand||'FAZA 3D',telephone:co.phone||'',signataire:(typeof ME!=='undefined'&&ME&&ME.name)||''},extra||{})}
+function tplVars(extra){const co=P().company||{};return Object.assign({societe:co.brand||'Copy Store',telephone:co.phone||'',signataire:(typeof ME!=='undefined'&&ME&&ME.name)||''},extra||{})}
 function tpl(key,vars){const t=((P().templates||{})[key]||'').trim()||MODELES_API.defaut(key);return MODELES_API.rendre(t,tplVars(vars))}
 function readyText(o){const reste=dueOf(o)-paid(o);return tpl('prete_wa',{client:o.client,produit:o.product,commande:o.id,reste_phrase:o.price&&reste>0.01?` Reste à payer : ${fmt(reste,3)} TND.`:''})}
 const rateFor=p=>(+p.price||0)/(+p.life||1)+(+p.kw||0)*P().rates.elec+P().rates.maint;
@@ -497,7 +497,7 @@ const isStandalone=()=>isNativeApp()||matchMedia('(display-mode: standalone)').m
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream;
 async function registerSW(){if(!('serviceWorker' in navigator))return null;try{const r=await navigator.serviceWorker.register('/sw.js');return r}catch(e){return null}}
 async function installApp(){
-  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')toast('Application installée : retrouvez FAZA 3D sur l’écran d’accueil');return}
+  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')toast('Application installée : retrouvez Copy Store sur l’écran d’accueil');return}
   if(isIOS())toast('Sur iPhone : bouton Partager (carré avec flèche) puis « Sur l’écran d’accueil ».',9000);
   else toast('Dans le menu du navigateur (⋮) choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',9000);
 }

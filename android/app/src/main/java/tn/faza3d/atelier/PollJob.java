@@ -94,7 +94,7 @@ public class PollJob extends JobService {
         JSONObject it = items.getJSONObject(i);
         long id = it.optLong("id", 0);
         if (id <= cur) continue;
-        show(c, (int) id, it.optString("title", "FAZA 3D Atelier"), it.optString("body", ""), it.optString("url", "/"));
+        show(c, (int) id, it.optString("title", "Copy Store Atelier"), it.optString("body", ""), it.optString("url", "/"));
         if (id > max) max = id;
       }
       long last = Math.max(max, o.optLong("last", cur));
@@ -121,7 +121,7 @@ public class PollJob extends JobService {
     NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
     if (nm == null) return;
     if (Build.VERSION.SDK_INT >= 26) {
-      NotificationChannel ch = new NotificationChannel(CH, "FAZA 3D Atelier", NotificationManager.IMPORTANCE_HIGH);
+      NotificationChannel ch = new NotificationChannel(CH, "Copy Store Atelier", NotificationManager.IMPORTANCE_HIGH);
       ch.setDescription("Messages, impressions terminées, nouvelles demandes");
       nm.createNotificationChannel(ch);
     }

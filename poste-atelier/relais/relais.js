@@ -1,4 +1,4 @@
-// Relais imprimantes FAZA 3D : tourne sur un PC de l'atelier et envoie l'état des imprimantes Bambu Lab
+// Relais imprimantes Copy Store : tourne sur un PC de l'atelier et envoie l'état des imprimantes Bambu Lab
 // (et l'image des caméras) à la plateforme hébergée sur le serveur.
 'use strict';
 const fs = require('fs');
@@ -36,7 +36,7 @@ async function push() {
     }
   } catch (e) { if (++fails === 1 || fails % 60 === 0) console.log('! Serveur injoignable : ' + e.message); }
 }
-console.log(`Relais imprimantes FAZA 3D → ${SERVER}`);
+console.log(`Relais imprimantes Copy Store → ${SERVER}`);
 console.log('Imprimantes : ' + (cfg.printers || []).map(p => p.name + (p.ip ? ' (' + p.ip + ')' : ' (non configurée)')).join(', '));
 setInterval(push, 5000);
 push();
